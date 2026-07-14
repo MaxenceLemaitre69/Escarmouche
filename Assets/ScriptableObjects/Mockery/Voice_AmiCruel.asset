@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9b432cb3d5e4249b7e9c400d70e250a, type: 3}
+  m_Name: Voice_AmiCruel
+  m_EditorClassIdentifier: Assembly-CSharp::Escarmouche.Mockery.MockeryVoice
+  voiceName: 'Ami Cruel '
+  titles:
+  - "On reste amis quand m\xEAme"
+  - Faut qu'on parle, toi et moi
+  - "Je dis \xE7a parce que je t'aime bien"
+  - "C'\xE9tait courageux de ta part"
+  - "T'inqui\xE8te, \xE7a arrive... souvent, apparemment"
+  statTaunts:
+  - stat: 0
+    taunts:
+    - "{accuracy} % de pr\xE9cision. Franchement, tu vises avec les yeux ou par principe
+      ?"
+    - '{accuracy} %. J''ai envie de te prendre dans mes bras. Et de cacher la manette.'
+  - stat: 1
+    taunts:
+    - "Z\xE9ro headshot. Z\xE9ro. Je savais que t'\xE9tais gentil, mais \xE0 ce point
+      c'est presque tendre."
+    - "{headshots} tir \xE0 la t\xEAte. Tu les \xE9pargnes ? C'est mignon. Inqui\xE9tant,
+      mais mignon.\n"
+  - stat: 3
+    taunts:
+    - "{kills} kill. Un. Et encore, je suis presque s\xFBr qu'il s'est suicid\xE9
+      de piti\xE9."
+    - "{kills} \xE9limination sur tout le match. Je vais devoir revoir pourquoi je
+      joue avec toi."
+  - stat: 2
+    taunts:
+    - "{damage} points de d\xE9g\xE2ts. Sur tout le match. Mon grand, il faut qu'on
+      ait une discussion."
+    - "{damage} de d\xE9g\xE2ts. J'ai fait plus de mal \xE0 un mur en peinture. Sans
+      le vouloir."
+  genericTaunts:
+  - "{score}. Z\xE9ro round. Z\xC9RO. On va devoir avoir une vraie conversation,
+    toi et moi."
+  - "Battu {score}. Je te charrie, mais... non en fait je te charrie vraiment. Z\xE9ro
+    round."

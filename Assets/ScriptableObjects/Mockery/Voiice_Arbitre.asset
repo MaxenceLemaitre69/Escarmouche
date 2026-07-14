@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9b432cb3d5e4249b7e9c400d70e250a, type: 3}
+  m_Name: Voiice_Arbitre
+  m_EditorClassIdentifier: Assembly-CSharp::Escarmouche.Mockery.MockeryVoice
+  voiceName: Arbitre Bureaucratique
+  titles:
+  - "Dossier class\xE9 sans suite"
+  - "Affaire jug\xE9e sans int\xE9r\xEAt "
+  - "Requ\xEAte de victoire rejet\xE9e "
+  - "Formulaire de d\xE9faite d\xFBment compl\xE9t\xE9 "
+  - "Num\xE9ro de dossier attribu\xE9 : aucune suite pr\xE9vue "
+  statTaunts:
+  - stat: 0
+    taunts:
+    - "Taux de r\xE9ussite au tir : {accuracy} %. Consign\xE9 au registre. Aucune
+      suite ne sera donn\xE9e."
+    - "Pr\xE9cision relev\xE9e : {accuracy} %. Le service statistique d\xE9cline
+      toute responsabilit\xE9."
+  - stat: 1
+    taunts:
+    - "D\xE9g\xE2ts totaux inflig\xE9s : {damage} points. Montant insuffisant pour
+      ouvrir un dossier.\nVolume de d\xE9g\xE2ts : {damage}. Class\xE9 dans la cat\xE9gorie
+      \xAB n\xE9gligeable \xBB."
+  - stat: 3
+    taunts:
+    - "\xC9liminations enregistr\xE9es : {kills}. Un agent v\xE9rifiera s'il s'agit
+      d'une erreur de saisie."
+    - 'Nombre de victimes : {kills}. Le quota minimal n''est pas atteint.
+
+'
+  - stat: 2
+    taunts:
+    - "D\xE9g\xE2ts totaux inflig\xE9s : {damage} points. Montant insuffisant pour
+      ouvrir un dossier."
+    - "Volume de d\xE9g\xE2ts : {damage}. Class\xE9 dans la cat\xE9gorie \xAB n\xE9gligeable
+      \xBB."
+  genericTaunts:
+  - "D\xE9faite constat\xE9e au score de {score}. Aucun fait notable. Dossier clos."
+  - "R\xE9sultat enregistr\xE9 : {score}. Le dossier ne pr\xE9sente aucune particularit\xE9."

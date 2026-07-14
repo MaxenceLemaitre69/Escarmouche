@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02c13ae2cac24e0986a7c3874978c0de, type: 3}
+  m_Name: MockeryConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Escarmouche.Mockery.MockeryConfig
+  thresholds: {fileID: 11400000, guid: dc6e3a253f2fe13449a5ef043208ca4c, type: 2}
+  voiceCloseDefeat: {fileID: 11400000, guid: 4cd5c5655c33551499639ffb5b9c1fd1, type: 2}
+  voiceClearDefeat: {fileID: 11400000, guid: dc0b1463090af764b929f06b9dcd6d76, type: 2}
+  voiceTotalDefeat: {fileID: 11400000, guid: 49789757da6e87c47b8bb02fde92cf0a, type: 2}
+  shameStatPriority: 03000000020000000000000001000000

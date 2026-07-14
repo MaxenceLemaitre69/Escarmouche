@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9b432cb3d5e4249b7e9c400d70e250a, type: 3}
+  m_Name: Voice_Commentateur
+  m_EditorClassIdentifier: Assembly-CSharp::Escarmouche.Mockery.MockeryVoice
+  voiceName: "Commentateur D\xE9sabus\xE9 "
+  titles:
+  - 'On a connu mieux '
+  - 'Un match, disons, oubliable '
+  - "Bon... c'\xE9tait quelque chose "
+  - "\xC0 revoir. Ou pas. "
+  - 'Le genre de partie qu''on efface de la bande '
+  statTaunts:
+  - stat: 0
+    taunts:
+    - "{accuracy} % de pr\xE9cision. J'ai vu des tourelles d\xE9branch\xE9es viser
+      mieux. Enfin bref."
+    - "Et cette pr\xE9cision de {accuracy} %... on va dire que le d\xE9cor a beaucoup
+      souffert."
+  - stat: 1
+    taunts:
+    - "{headshots} headshot. Z\xE9ro. Sur tout le match. Les casques adverses ont
+      pris des vacances."
+    - "Pas un seul tir \xE0 la t\xEAte. J'ai arr\xEAt\xE9 de compter \xE0... ah non,
+      y avait rien \xE0 compter."
+  - stat: 2
+    taunts:
+    - "{damage} points de d\xE9g\xE2ts au total. On a vu des courants d'air plus
+      mena\xE7ants."
+    - "{damage} de d\xE9g\xE2ts sur tout le match. J'ai connu des PNJ d\xE9coratifs
+      plus impliqu\xE9s."
+  - stat: 3
+    taunts:
+    - "{kills} \xE9limination. Une. On va encadrer \xE7a, c'est rare."
+    - '{kills} kill au compteur. On applaudit l''effort. Poliment. De loin.'
+  genericTaunts:
+  - "D\xE9faite {score}. Rien \xE0 sauver, rien \xE0 commenter. On passe au replay
+    suivant."
+  - "{score}. J'ai regard\xE9, oui. J'aurais pr\xE9f\xE9r\xE9 que non."

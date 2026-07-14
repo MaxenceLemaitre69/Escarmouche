@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71779af151d6479dabdb05a042eaebb6, type: 3}
+  m_Name: M4A1
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  weaponName: M4A1
+  isAutomatic: 1
+  damage: 20
+  range: 100
+  fireRate: 0.1
+  magazineSize: 30
+  reloadTime: 2
+  recoilVertical: 2
+  recoilHorizontal: 0.5
+  recoilRecovery: 8
+  recoilVertical_Steady: 0.8
+  recoilHorizontal_Steady: 0.1
+  recoilRecovery_Steady: 12
+  spreadNerve: 0.03
+  spreadSteady: 0.005
+  kickAmount: 0.05
+  kickRecovery: 10
