@@ -121,10 +121,9 @@ public class WeaponShoot : MonoBehaviour
     // ════════════════════════════════════════════════════════
     private void Update()
     {
-        // Lecture directe souris — contourne le bug Send Messages
-        if (_currentWeapon != null && _currentWeapon.isAutomatic)
-            _fireHeld = Mouse.current != null && Mouse.current.leftButton.isPressed;
-
+        // _fireHeld est piloté par le callback OnFire (routé par PlayerInput
+        // vers CE joueur uniquement). Aucune lecture souris globale ici :
+        // en split-screen, elle ferait tirer les deux joueurs à la fois.
         if (_currentWeapon != null && _currentWeapon.isAutomatic && _fireHeld)
             TryShoot();
 
@@ -189,6 +188,7 @@ public class WeaponShoot : MonoBehaviour
         Health health = hit.collider.GetComponentInParent<Health>();
         if (health != null)
         {
+            // gameObject = ce joueur (racine) → identité du tueur transmise de bout en bout
             int dealt = health.TakeDamageFromCollider(
                 hit.collider,
                 _currentWeapon.damage,

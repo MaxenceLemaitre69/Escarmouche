@@ -161,8 +161,9 @@ public class PlayerMovement : MonoBehaviour
         HandleLook();
         HandleCrouchTransition();
 
-        // Fallback sprint direct
-        _isSprinting = Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+        // Le sprint vient du callback OnSprint (routé par PlayerInput
+        // vers CE joueur uniquement). Aucune lecture clavier globale ici :
+        // en split-screen, elle piloterait les deux joueurs à la fois.
 
         // Annule le sprint si accroupi
         if (_isCrouching) _isSprinting = false;
