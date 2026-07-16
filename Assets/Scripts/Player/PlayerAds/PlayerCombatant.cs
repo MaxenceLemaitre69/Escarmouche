@@ -14,7 +14,7 @@ using UnityEngine;
 public class PlayerCombatant : MonoBehaviour
 {
     [Header("Identité")]
-    [SerializeField] private int playerId = 1;   // 1 ou 2
+    [SerializeField] private int playerId = 1;   // 1 ou 2 — écrasé au runtime si spawné
 
     [Header("Références (auto-remplies si vides)")]
     [SerializeField] private Health              health;
@@ -39,6 +39,15 @@ public class PlayerCombatant : MonoBehaviour
         // Un combattant se respawn, il ne se détruit JAMAIS à la mort.
         // On le force ici pour ne pas dépendre d'une case cochée à la main.
         health.SetDestroyOnDeath(false);
+    }
+
+    /// <summary>
+    /// Attribue l'identifiant du joueur. Appelé au spawn par le
+    /// PlayerSpawnHandler (les joueurs spawnés partagent le même prefab).
+    /// </summary>
+    public void SetPlayerId(int id)
+    {
+        playerId = id;
     }
 
     /// <summary>
