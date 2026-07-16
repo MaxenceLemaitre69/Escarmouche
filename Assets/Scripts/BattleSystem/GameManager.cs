@@ -5,7 +5,10 @@
 //                Machine à états : PreMatch → RoundActive →
 //                RoundEnd → (MatchEnd). Score, respawn,
 //                sélection Nerve/Steady. Bo7 (premier à 4).
-//  Dépendances : PlayerCombatant.cs, Health.cs
+//                Les joueurs sont spawnés au runtime : le
+//                match démarre quand les DEUX ont rejoint.
+//  Dépendances : PlayerCombatant.cs, Health.cs,
+//                PlayerSpawnHandler.cs
 // ============================================================
 
 using System.Collections;
@@ -15,9 +18,9 @@ public class GameManager : MonoBehaviour
 {
     public enum MatchState { PreMatch, RoundActive, RoundEnd, MatchEnd }
 
-    [Header("Joueurs")]
-    [SerializeField] private PlayerCombatant playerOne;
-    [SerializeField] private PlayerCombatant playerTwo;
+    [Header("Source des joueurs")]
+    [Tooltip("Fournit les joueurs spawnés au runtime.")]
+    [SerializeField] private PlayerSpawnHandler spawnHandler;
 
     [Header("Spawns")]
     [SerializeField] private Transform spawnOne;
@@ -33,11 +36,21 @@ public class GameManager : MonoBehaviour
     [SerializeField] private bool  useRoundTimer  = false;
     [SerializeField] private float roundTimeLimit = 60f;
 
-    // ── Événements (pour l'UI / la moquerie plus tard) ───────
+    // ── Événements ───────────────────────────────────────────
     public System.Action<int, int>   OnScoreChanged;   // (scoreOne, scoreTwo)
     public System.Action<int>        OnRoundWon;       // playerId
     public System.Action<int>        OnMatchWon;       // playerId
     public System.Action<MatchState> OnStateChanged;
+
+    /// <summary>Émis quand les deux joueurs sont connus. (J1, J2)</summary>
+    public System.Action<PlayerCombatant, PlayerCombatant> OnPlayersRegistered;
+
+    // ── Joueurs (fournis au runtime, plus par l'Inspector) ───
+    private PlayerCombatant _playerOne;
+    private PlayerCombatant _playerTwo;
+
+    public PlayerCombatant PlayerOne => _playerOne;
+    public PlayerCombatant PlayerTwo => _playerTwo;
 
     // ── État interne ─────────────────────────────────────────
     private int        _scoreOne;
@@ -52,26 +65,28 @@ public class GameManager : MonoBehaviour
     // ════════════════════════════════════════════════════════
     private void OnEnable()
     {
-        if (playerOne != null && playerOne.Health != null) playerOne.Health.OnDeath += HandleDeath;
-        if (playerTwo != null && playerTwo.Health != null) playerTwo.Health.OnDeath += HandleDeath;
+        if (spawnHandler != null)
+            spawnHandler.OnBothPlayersReady += HandleBothPlayersReady;
     }
 
     private void OnDisable()
     {
-        if (playerOne != null && playerOne.Health != null) playerOne.Health.OnDeath -= HandleDeath;
-        if (playerTwo != null && playerTwo.Health != null) playerTwo.Health.OnDeath -= HandleDeath;
+        if (spawnHandler != null)
+            spawnHandler.OnBothPlayersReady -= HandleBothPlayersReady;
+
+        UnsubscribeHealth();
     }
 
     private void Start()
     {
-        if (playerOne == null || playerTwo == null || spawnOne == null || spawnTwo == null)
-        {
-            Debug.LogError("[GameManager] Joueurs ou spawns non assignés ! " +
-                           $"playerOne={playerOne != null}, playerTwo={playerTwo != null}, " +
-                           $"spawnOne={spawnOne != null}, spawnTwo={spawnTwo != null}");
-            return;
-        }
-        StartMatch();
+        if (spawnHandler == null)
+            Debug.LogError("[GameManager] PlayerSpawnHandler non assigné !");
+
+        if (spawnOne == null || spawnTwo == null)
+            Debug.LogError("[GameManager] Spawns non assignés !");
+
+        // Le match ne démarre PAS ici : on attend les deux joueurs.
+        SetState(MatchState.PreMatch);
     }
 
     private void Update()
@@ -84,16 +99,50 @@ public class GameManager : MonoBehaviour
     }
 
     // ════════════════════════════════════════════════════════
+    //  ARRIVÉE DES JOUEURS
+    // ════════════════════════════════════════════════════════
+    private void HandleBothPlayersReady(PlayerCombatant one, PlayerCombatant two)
+    {
+        _playerOne = one;
+        _playerTwo = two;
+
+        SubscribeHealth();
+        OnPlayersRegistered?.Invoke(_playerOne, _playerTwo);
+
+        StartMatch();
+    }
+
+    private void SubscribeHealth()
+    {
+        UnsubscribeHealth();   // sécurité anti-doublon
+
+        if (_playerOne != null && _playerOne.Health != null) _playerOne.Health.OnDeath += HandleDeath;
+        if (_playerTwo != null && _playerTwo.Health != null) _playerTwo.Health.OnDeath += HandleDeath;
+    }
+
+    private void UnsubscribeHealth()
+    {
+        if (_playerOne != null && _playerOne.Health != null) _playerOne.Health.OnDeath -= HandleDeath;
+        if (_playerTwo != null && _playerTwo.Health != null) _playerTwo.Health.OnDeath -= HandleDeath;
+    }
+
+    // ════════════════════════════════════════════════════════
     //  CYCLE DE MATCH
     // ════════════════════════════════════════════════════════
     private void StartMatch()
     {
+        if (_playerOne == null || _playerTwo == null || spawnOne == null || spawnTwo == null)
+        {
+            Debug.LogError("[GameManager] Impossible de démarrer : joueurs ou spawns manquants.");
+            return;
+        }
+
         _scoreOne = 0;
         _scoreTwo = 0;
         OnScoreChanged?.Invoke(_scoreOne, _scoreTwo);
 
-        playerOne.SetGameMode(steadyMode);
-        playerTwo.SetGameMode(steadyMode);
+        _playerOne.SetGameMode(steadyMode);
+        _playerTwo.SetGameMode(steadyMode);
 
         SetState(MatchState.PreMatch);
         StartCoroutine(BeginRoundRoutine());
@@ -101,8 +150,8 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator BeginRoundRoutine()
     {
-        playerOne.ResetForNewRound(spawnOne.position, spawnOne.rotation);
-        playerTwo.ResetForNewRound(spawnTwo.position, spawnTwo.rotation);
+        _playerOne.ResetForNewRound(spawnOne.position, spawnOne.rotation);
+        _playerTwo.ResetForNewRound(spawnTwo.position, spawnTwo.rotation);
 
         yield return new WaitForSeconds(roundStartDelay);
 
@@ -137,8 +186,8 @@ public class GameManager : MonoBehaviour
         }
 
         // Fallback 1v1 : pas de tueur valide → l'adversaire de la victime marque
-        if (victim == playerOne.Health) return playerTwo;
-        if (victim == playerTwo.Health) return playerOne;
+        if (victim == _playerOne.Health) return _playerTwo;
+        if (victim == _playerTwo.Health) return _playerOne;
         return null;
     }
 
@@ -188,7 +237,7 @@ public class GameManager : MonoBehaviour
     public void SetSteadyMode(bool steady)
     {
         steadyMode = steady;
-        playerOne?.SetGameMode(steady);
-        playerTwo?.SetGameMode(steady);
+        if (_playerOne != null) _playerOne.SetGameMode(steady);
+        if (_playerTwo != null) _playerTwo.SetGameMode(steady);
     }
 }

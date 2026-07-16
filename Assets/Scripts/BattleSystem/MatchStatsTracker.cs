@@ -3,8 +3,9 @@
 //  Projet      : Unity Escarmouche
 //  Description : Collecte les stats réelles par round et en
 //                cumul de match, pour les deux joueurs.
-//                Matière première du futur système de moquerie.
-//                ⚠ Contient un Debug.Log de diagnostic temporaire.
+//                Matière première du système de moquerie.
+//                Les joueurs étant spawnés au runtime, le
+//                tracker se câble via GameManager.OnPlayersRegistered.
 //  Dépendances : GameManager.cs, PlayerCombatant.cs, WeaponShoot.cs
 // ============================================================
 
@@ -41,9 +42,11 @@ public class MatchStatsTracker : MonoBehaviour
     }
 
     [Header("Références")]
-    [SerializeField] private GameManager     gameManager;
-    [SerializeField] private PlayerCombatant playerOne;
-    [SerializeField] private PlayerCombatant playerTwo;
+    [SerializeField] private GameManager gameManager;
+
+    // Joueurs fournis au runtime par le GameManager.
+    private PlayerCombatant _playerOne;
+    private PlayerCombatant _playerTwo;
 
     // Stats du round en cours
     private PlayerStats _roundOne = new PlayerStats();
@@ -57,7 +60,7 @@ public class MatchStatsTracker : MonoBehaviour
     private WeaponShoot _weaponOne;
     private WeaponShoot _weaponTwo;
 
-    // ── Événements pour la moquerie / l'UI plus tard ─────────
+    // ── Événements pour la moquerie / l'UI ───────────────────
     public event Action<int, PlayerStats>         OnRoundStatsReady;   // (playerId, stats du round)
     public event Action<PlayerStats, PlayerStats> OnMatchStatsReady;   // (cumul J1, cumul J2)
 
@@ -68,16 +71,45 @@ public class MatchStatsTracker : MonoBehaviour
     // ════════════════════════════════════════════════════════
     private void Awake()
     {
-        if (playerOne != null) _weaponOne = playerOne.GetComponentInChildren<WeaponShoot>();
-        if (playerTwo != null) _weaponTwo = playerTwo.GetComponentInChildren<WeaponShoot>();
-
         if (gameManager == null)
             Debug.LogError("[MatchStatsTracker] GameManager non assigné !");
     }
 
     private void OnEnable()
     {
-        // Tir des deux armes
+        if (gameManager != null)
+        {
+            gameManager.OnPlayersRegistered += HandlePlayersRegistered;
+            gameManager.OnRoundWon          += HandleRoundWon;
+            gameManager.OnMatchWon          += HandleMatchWon;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (gameManager != null)
+        {
+            gameManager.OnPlayersRegistered -= HandlePlayersRegistered;
+            gameManager.OnRoundWon          -= HandleRoundWon;
+            gameManager.OnMatchWon          -= HandleMatchWon;
+        }
+
+        UnsubscribePlayers();
+    }
+
+    // ════════════════════════════════════════════════════════
+    //  CÂBLAGE AU SPAWN DES JOUEURS
+    // ════════════════════════════════════════════════════════
+    private void HandlePlayersRegistered(PlayerCombatant one, PlayerCombatant two)
+    {
+        UnsubscribePlayers();   // sécurité anti-doublon
+
+        _playerOne = one;
+        _playerTwo = two;
+
+        _weaponOne = _playerOne != null ? _playerOne.GetComponentInChildren<WeaponShoot>() : null;
+        _weaponTwo = _playerTwo != null ? _playerTwo.GetComponentInChildren<WeaponShoot>() : null;
+
         if (_weaponOne != null)
         {
             _weaponOne.OnShotFired += HandleShotFiredOne;
@@ -89,19 +121,17 @@ public class MatchStatsTracker : MonoBehaviour
             _weaponTwo.OnShotHit   += HandleShotHitTwo;
         }
 
-        // Mort des deux joueurs → attribue le kill
-        if (playerOne?.Health != null) playerOne.Health.OnDeath += HandleDeath;
-        if (playerTwo?.Health != null) playerTwo.Health.OnDeath += HandleDeath;
+        if (_playerOne != null && _playerOne.Health != null) _playerOne.Health.OnDeath += HandleDeath;
+        if (_playerTwo != null && _playerTwo.Health != null) _playerTwo.Health.OnDeath += HandleDeath;
 
-        // Cadence du match
-        if (gameManager != null)
-        {
-            gameManager.OnRoundWon += HandleRoundWon;
-            gameManager.OnMatchWon += HandleMatchWon;
-        }
+        // Nouveau match → compteurs à zéro.
+        _roundOne.Reset();
+        _roundTwo.Reset();
+        _matchOne.Reset();
+        _matchTwo.Reset();
     }
 
-    private void OnDisable()
+    private void UnsubscribePlayers()
     {
         if (_weaponOne != null)
         {
@@ -114,14 +144,8 @@ public class MatchStatsTracker : MonoBehaviour
             _weaponTwo.OnShotHit   -= HandleShotHitTwo;
         }
 
-        if (playerOne?.Health != null) playerOne.Health.OnDeath -= HandleDeath;
-        if (playerTwo?.Health != null) playerTwo.Health.OnDeath -= HandleDeath;
-
-        if (gameManager != null)
-        {
-            gameManager.OnRoundWon -= HandleRoundWon;
-            gameManager.OnMatchWon -= HandleMatchWon;
-        }
+        if (_playerOne != null && _playerOne.Health != null) _playerOne.Health.OnDeath -= HandleDeath;
+        if (_playerTwo != null && _playerTwo.Health != null) _playerTwo.Health.OnDeath -= HandleDeath;
     }
 
     // ════════════════════════════════════════════════════════
@@ -146,7 +170,6 @@ public class MatchStatsTracker : MonoBehaviour
 
     // ════════════════════════════════════════════════════════
     //  KILLS
-    //  La victime meurt → le tueur marque un kill.
     // ════════════════════════════════════════════════════════
     private void HandleDeath(Health victim, GameObject killer)
     {
@@ -155,10 +178,10 @@ public class MatchStatsTracker : MonoBehaviour
         int scorerId = 0;
         if (pc != null && pc.Health != victim)
             scorerId = pc.Id;
-        else if (victim == playerOne?.Health)   // fallback 1v1
-            scorerId = playerTwo != null ? playerTwo.Id : 0;
-        else if (victim == playerTwo?.Health)
-            scorerId = playerOne != null ? playerOne.Id : 0;
+        else if (victim == _playerOne?.Health)   // fallback 1v1
+            scorerId = _playerTwo != null ? _playerTwo.Id : 0;
+        else if (victim == _playerTwo?.Health)
+            scorerId = _playerOne != null ? _playerOne.Id : 0;
 
         if (scorerId == 1) _roundOne.kills++;
         else if (scorerId == 2) _roundTwo.kills++;
@@ -169,11 +192,6 @@ public class MatchStatsTracker : MonoBehaviour
     // ════════════════════════════════════════════════════════
     private void HandleRoundWon(int playerId)
     {
-        // ⚠ DIAGNOSTIC TEMPORAIRE — à retirer après validation des compteurs.
-        Debug.Log($"[Stats] Round fini — " +
-                  $"J1 kills={_roundOne.kills} HS={_roundOne.headshots} précision={_roundOne.Accuracy:P0} | " +
-                  $"J2 kills={_roundTwo.kills} HS={_roundTwo.headshots} précision={_roundTwo.Accuracy:P0}");
-
         // Verse le round dans le cumul, émet, puis remet à zéro.
         _matchOne.Add(_roundOne);
         _matchTwo.Add(_roundTwo);

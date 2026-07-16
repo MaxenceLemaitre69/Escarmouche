@@ -8072,7 +8072,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4261326370180925381, guid: 9740058d50a979a4ea59aaa96c1740e5, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -30
+      value: -30.000061
       objectReference: {fileID: 0}
     - target: {fileID: 4472211337595620922, guid: 9740058d50a979a4ea59aaa96c1740e5, type: 3}
       propertyPath: m_Name
@@ -8080,7 +8080,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7961365814773778145, guid: 9740058d50a979a4ea59aaa96c1740e5, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -30
+      value: -30.000061
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
