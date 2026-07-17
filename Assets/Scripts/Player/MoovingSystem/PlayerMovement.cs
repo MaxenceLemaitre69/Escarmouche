@@ -4,6 +4,7 @@
 //  Description : FPS Controller standard (COD/Valorant style)
 //                Mouvement, saut, sprint, crouch toggle
 //                Compatible split-screen — New Input System
+//                Sensibilités séparées souris / manette.
 //  Unity       : 6 (6000.x)
 //  Dépendances : CharacterController, PlayerInput (New Input System)
 // ============================================================
@@ -45,13 +46,24 @@ public class PlayerMovement : MonoBehaviour
 
     // ── Caméra ───────────────────────────────────────────────
     [Header("Caméra")]
+    [Tooltip("Souris : le delta est déjà par-frame → PAS de Time.deltaTime.")]
     [SerializeField] private float mouseSensitivity = 0.15f;
+
+    [Tooltip("Manette : le stick donne une vitesse → degrés par seconde.")]
+    [SerializeField] private float gamepadSensitivity = 180f;
+
+    [Tooltip("Nom exact du control scheme manette dans l'asset Input Actions.")]
+    [SerializeField] private string gamepadSchemeName = "Gamepad";
+
     [SerializeField] private float verticalClampMin = -89f;
     [SerializeField] private float verticalClampMax =  89f;
     [SerializeField] private bool  invertY          = false;
 
     // ── État interne ─────────────────────────────────────────
     private CharacterController _cc;
+    private PlayerInput         _playerInput;
+    private bool                _usingGamepad;
+
     private Vector3             _velocity;
     private Vector3             _smoothMove;
     private bool                _isGrounded;
@@ -76,7 +88,8 @@ public class PlayerMovement : MonoBehaviour
     // ════════════════════════════════════════════════════════
     private void Awake()
     {
-        _cc = GetComponent<CharacterController>();
+        _cc          = GetComponent<CharacterController>();
+        _playerInput = GetComponent<PlayerInput>();
 
         if (cameraPivot == null)
             cameraPivot = transform.Find("CameraPivot");
@@ -104,6 +117,7 @@ public class PlayerMovement : MonoBehaviour
     private void Start()
     {
         LockCursor(true);
+        RefreshControlScheme();
     }
 
     // ════════════════════════════════════════════════════════
@@ -151,6 +165,22 @@ public class PlayerMovement : MonoBehaviour
         {
             SetCrouch(true);
         }
+    }
+
+    /// <summary>
+    /// Appelé par PlayerInput quand le joueur change de périphérique.
+    /// Met en cache le type de contrôleur (évite une comparaison
+    /// de string à chaque frame dans HandleLook).
+    /// </summary>
+    public void OnControlsChanged()
+    {
+        RefreshControlScheme();
+    }
+
+    private void RefreshControlScheme()
+    {
+        _usingGamepad = _playerInput != null
+                     && _playerInput.currentControlScheme == gamepadSchemeName;
     }
 
     // ════════════════════════════════════════════════════════
@@ -213,11 +243,17 @@ public class PlayerMovement : MonoBehaviour
 
     // ════════════════════════════════════════════════════════
     //  LOOK
+    //  Souris  : _lookInput = delta pixels → déjà par-frame.
+    //  Manette : _lookInput = position stick (-1..1) → vitesse,
+    //            donc multipliée par Time.deltaTime.
     // ════════════════════════════════════════════════════════
     private void HandleLook()
     {
-        float yaw   =  _lookInput.x * mouseSensitivity;
-        float pitch = (_lookInput.y * mouseSensitivity) * (invertY ? 1f : -1f);
+        float sensitivity = _usingGamepad ? gamepadSensitivity : mouseSensitivity;
+        float deltaScale  = _usingGamepad ? Time.deltaTime      : 1f;
+
+        float yaw   =  _lookInput.x * sensitivity * deltaScale;
+        float pitch = (_lookInput.y * sensitivity * deltaScale) * (invertY ? 1f : -1f);
 
         _recoilOffsetV = Mathf.Lerp(_recoilOffsetV, _recoilTargetV, _recoilRecovery * Time.deltaTime);
         _recoilOffsetH = Mathf.Lerp(_recoilOffsetH, _recoilTargetH, _recoilRecovery * Time.deltaTime);

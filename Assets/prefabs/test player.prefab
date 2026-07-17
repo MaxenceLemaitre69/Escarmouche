@@ -145,7 +145,7 @@ Canvas:
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
-  m_VertexColorAlwaysGammaSpace: 0
+  m_VertexColorAlwaysGammaSpace: 1
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -3041,6 +3041,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   mouseSensitivity: 0.15
+  gamepadSensitivity: 180
+  gamepadSchemeName: Gamepad
   verticalClampMin: -89
   verticalClampMax: 89
   invertY: 0

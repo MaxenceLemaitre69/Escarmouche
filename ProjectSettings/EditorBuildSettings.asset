@@ -12,9 +12,12 @@ EditorBuildSettings:
     path: Assets/Scenes/MenuScene/MainMenu.unity
     guid: cbe3171719ac9264cae4fc8ef1ea735e
   - enabled: 1
+    path: Assets/Scenes/LobbyScene.unity
+    guid: 23b8436ea5d81fc47bb4cd359cb6ce55
+  - enabled: 0
     path: Assets/Scenes/MenuScene/SoloScene.unity
     guid: 38630f6fc01304248b5db0bb88cafc3a
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/MenuScene/SplitScreenScene.unity
     guid: dadc63add05e1d54191140a451ba98e5
   m_configObjects:

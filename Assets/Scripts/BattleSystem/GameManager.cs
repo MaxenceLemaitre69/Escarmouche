@@ -1,14 +1,13 @@
 ﻿// ============================================================
 //  GameManager.cs
-//  Projet      : Unity Escarmouche
+//  Projet      : Escarmouche
 //  Description : Boucle de match 1v1 split-screen.
 //                Machine à états : PreMatch → RoundActive →
 //                RoundEnd → (MatchEnd). Score, respawn,
 //                sélection Nerve/Steady. Bo7 (premier à 4).
-//                Les joueurs sont spawnés au runtime : le
-//                match démarre quand les DEUX ont rejoint.
-//  Dépendances : PlayerCombatant.cs, Health.cs,
-//                PlayerSpawnHandler.cs
+//                Les joueurs sont spawnés dans le LOBBY et
+//                retrouvés via le PlayerRegistry (SO).
+//  Dépendances : PlayerCombatant.cs, Health.cs, PlayerRegistry.cs
 // ============================================================
 
 using System.Collections;
@@ -19,8 +18,8 @@ public class GameManager : MonoBehaviour
     public enum MatchState { PreMatch, RoundActive, RoundEnd, MatchEnd }
 
     [Header("Source des joueurs")]
-    [Tooltip("Fournit les joueurs spawnés au runtime.")]
-    [SerializeField] private PlayerSpawnHandler spawnHandler;
+    [Tooltip("Registre rempli par le PlayerSpawnHandler dans le lobby.")]
+    [SerializeField] private PlayerRegistry registry;
 
     [Header("Spawns")]
     [SerializeField] private Transform spawnOne;
@@ -45,7 +44,7 @@ public class GameManager : MonoBehaviour
     /// <summary>Émis quand les deux joueurs sont connus. (J1, J2)</summary>
     public System.Action<PlayerCombatant, PlayerCombatant> OnPlayersRegistered;
 
-    // ── Joueurs (fournis au runtime, plus par l'Inspector) ───
+    // ── Joueurs (issus du registre) ──────────────────────────
     private PlayerCombatant _playerOne;
     private PlayerCombatant _playerTwo;
 
@@ -63,30 +62,39 @@ public class GameManager : MonoBehaviour
     public int        ScoreTwo => _scoreTwo;
 
     // ════════════════════════════════════════════════════════
-    private void OnEnable()
-    {
-        if (spawnHandler != null)
-            spawnHandler.OnBothPlayersReady += HandleBothPlayersReady;
-    }
-
     private void OnDisable()
     {
-        if (spawnHandler != null)
-            spawnHandler.OnBothPlayersReady -= HandleBothPlayersReady;
-
         UnsubscribeHealth();
     }
 
     private void Start()
     {
-        if (spawnHandler == null)
-            Debug.LogError("[GameManager] PlayerSpawnHandler non assigné !");
-
-        if (spawnOne == null || spawnTwo == null)
-            Debug.LogError("[GameManager] Spawns non assignés !");
-
-        // Le match ne démarre PAS ici : on attend les deux joueurs.
         SetState(MatchState.PreMatch);
+
+        if (registry == null)
+        {
+            Debug.LogError("[GameManager] PlayerRegistry non assigné !");
+            return;
+        }
+        if (spawnOne == null || spawnTwo == null)
+        {
+            Debug.LogError("[GameManager] Spawns non assignés !");
+            return;
+        }
+        if (!registry.IsReady)
+        {
+            Debug.LogError("[GameManager] Le registre ne contient pas 2 joueurs. " +
+                           "Lance le jeu depuis la scène Lobby.");
+            return;
+        }
+
+        _playerOne = registry.One;
+        _playerTwo = registry.Two;
+
+        SubscribeHealth();
+        OnPlayersRegistered?.Invoke(_playerOne, _playerTwo);
+
+        StartMatch();
     }
 
     private void Update()
@@ -99,19 +107,8 @@ public class GameManager : MonoBehaviour
     }
 
     // ════════════════════════════════════════════════════════
-    //  ARRIVÉE DES JOUEURS
+    //  ABONNEMENTS
     // ════════════════════════════════════════════════════════
-    private void HandleBothPlayersReady(PlayerCombatant one, PlayerCombatant two)
-    {
-        _playerOne = one;
-        _playerTwo = two;
-
-        SubscribeHealth();
-        OnPlayersRegistered?.Invoke(_playerOne, _playerTwo);
-
-        StartMatch();
-    }
-
     private void SubscribeHealth()
     {
         UnsubscribeHealth();   // sécurité anti-doublon
@@ -131,12 +128,6 @@ public class GameManager : MonoBehaviour
     // ════════════════════════════════════════════════════════
     private void StartMatch()
     {
-        if (_playerOne == null || _playerTwo == null || spawnOne == null || spawnTwo == null)
-        {
-            Debug.LogError("[GameManager] Impossible de démarrer : joueurs ou spawns manquants.");
-            return;
-        }
-
         _scoreOne = 0;
         _scoreTwo = 0;
         OnScoreChanged?.Invoke(_scoreOne, _scoreTwo);
